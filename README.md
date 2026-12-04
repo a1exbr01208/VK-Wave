@@ -20,3 +20,5 @@ GitHub Actions: Build Android APK → успешный запуск → Artifact
 
 ## Версия 1.1
 Шесть стилей: Liquid Glass, Standard, Samsung (One UI-inspired), iPhone (iOS-inspired), Aurora и Graphite. Режим системы/светлый/тёмный независим от стиля; настройки сохраняются отдельно от смен. Проверка: node --test tests/appearance.test.cjs. Debug APK из разных CI-сборок может иметь разные ключи подписи: при конфликте подписи не удаляйте старое приложение, иначе локальные данные будут потеряны.
+
+Для параллельной установки без удаления старой версии: gradle -PparallelInstall :app:assembleDebug. Пакет ru.shiftcontrol.app.preview, название Календарь смен (тест), отдельные данные. CI сохраняет ShiftControl-preview отдельно. Это не миграция данных. Для будущих обновлений с сохранением данных нужен постоянный защищенный ключ подписи.

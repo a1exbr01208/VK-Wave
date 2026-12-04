@@ -3,7 +3,8 @@ android {
     namespace 'ru.shiftcontrol.app'
     compileSdk 35
     defaultConfig {
-        applicationId 'ru.shiftcontrol.app'
+        applicationId (project.hasProperty('parallelInstall') ? 'ru.shiftcontrol.app.preview' : 'ru.shiftcontrol.app')
+        manifestPlaceholders = [appLabel: project.hasProperty('parallelInstall') ? 'Календарь смен (тест)' : 'Календарь смен']
         minSdk 28
         targetSdk 34
         versionCode 2
