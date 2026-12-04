@@ -1,14 +1,7 @@
-# Gradle
 .gradle/
-**/build/
-
-# Local Android SDK and provider configuration
-local.properties
-
-# IDE files
 .idea/
+local.properties
+**/build/
 *.iml
-
-# OS files
-.DS_Store
-Thumbs.db
+*.jks
+*.keystore

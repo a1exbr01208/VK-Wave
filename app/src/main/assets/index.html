@@ -1,0 +1,720 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+    <title>Календарь смен</title>
+    <style>
+        :root {
+            --bg: #f4f5f7;
+            --card: #ffffff;
+            --text: #1a1a1a;
+            --text-secondary: #666;
+            --primary: #007bff;
+            --danger: #dc3545;
+            --border: #e0e0e0;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            margin: 0;
+            padding: 0;
+            padding-bottom: 80px;
+            -webkit-tap-highlight-color: transparent;
+        }
+        header {
+            background: var(--primary);
+            color: white;
+            padding: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        header h2 { margin: 0; font-size: 20px; text-transform: capitalize;}
+        .nav-btn {
+            background: rgba(255,255,255,0.2);
+            border: none;
+            color: white;
+            font-size: 20px;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+        }
+        .stats {
+            display: flex;
+            justify-content: space-around;
+            background: var(--card);
+            padding: 15px;
+            margin: 10px;
+            border-radius: 12px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+        }
+        .stat-item { text-align: center; }
+        .stat-value { font-size: 22px; font-weight: bold; color: var(--primary); }
+        .stat-label { font-size: 12px; color: var(--text-secondary); }
+
+        .calendar {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 4px;
+            padding: 10px;
+        }
+        .day-header {
+            text-align: center;
+            font-weight: bold;
+            font-size: 14px;
+            color: var(--text-secondary);
+            padding: 5px 0;
+        }
+        .day-cell {
+            aspect-ratio: 1;
+            background: var(--card);
+            border-radius: 8px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            position: relative;
+            cursor: pointer;
+            border: 2px solid transparent;
+            transition: transform 0.1s;
+        }
+        .day-cell:active { transform: scale(0.95); }
+        .day-cell.empty { background: transparent; cursor: default; }
+        .day-cell.today { border-color: var(--primary); font-weight: bold; }
+        .day-cell.has-shift { color: white; font-weight: bold; }
+        .day-cell .shift-hours { font-size: 12px; margin-top: 2px; opacity: 0.9;}
+
+        .fab {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: var(--primary);
+            color: white;
+            font-size: 30px;
+            border: none;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 100;
+        }
+        .settings-btn {
+            position: fixed;
+            bottom: 20px;
+            left: 20px;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: #6c757d;
+            color: white;
+            font-size: 24px;
+            border: none;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 100;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+        .modal.active { display: flex; }
+        .modal-content {
+            background: white;
+            padding: 20px;
+            border-radius: 15px;
+            width: 90%;
+            max-width: 400px;
+            max-height: 85vh;
+            overflow-y: auto;
+        }
+        .modal-content h3 { margin-top: 0; }
+        .form-group { margin-bottom: 15px; }
+        .form-group label { display: block; margin-bottom: 5px; font-weight: bold; font-size: 14px;}
+        .form-group input, .form-group select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-size: 16px;
+            box-sizing: border-box;
+        }
+        .btn {
+            padding: 12px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            width: 100%;
+            margin-top: 10px;
+        }
+        .btn-primary { background: var(--primary); color: white; }
+        .btn-danger { background: var(--danger); color: white; }
+        .btn-secondary { background: #e0e0e0; color: var(--text); }
+        
+        /* 3 кнопки часов */
+        .hours-selector { display: flex; gap: 8px; }
+        .hours-btn {
+            flex: 1;
+            padding: 15px 5px;
+            border: 2px solid var(--border);
+            background: white;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .hours-btn.selected { border-color: var(--primary); background: #e7f1ff; color: var(--primary); }
+        
+        .custom-hours-input {
+            margin-top: 10px;
+            display: none;
+        }
+        .custom-hours-input.visible { display: block; }
+
+        .profile-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px;
+            border-bottom: 1px solid var(--border);
+        }
+        .profile-color {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            display: inline-block;
+            margin-right: 10px;
+            vertical-align: middle;
+            border: 1px solid #ccc;
+        }
+
+        /* Сетка цветов-пресетов */
+        .color-presets {
+            display: grid;
+            grid-template-columns: repeat(6, 1fr);
+            gap: 8px;
+            margin-top: 5px;
+        }
+        .color-preset {
+            aspect-ratio: 1;
+            border-radius: 50%;
+            cursor: pointer;
+            border: 3px solid transparent;
+            transition: transform 0.1s;
+        }
+        .color-preset:active { transform: scale(0.9); }
+        .color-preset.selected {
+            border-color: #333;
+            box-shadow: 0 0 0 2px white, 0 0 0 4px #333;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <button class="nav-btn" onclick="changeMonth(-1)">&#10094;</button>
+        <h2 id="monthYear"></h2>
+        <button class="nav-btn" onclick="changeMonth(1)">&#10095;</button>
+    </header>
+
+    <div class="stats">
+        <div class="stat-item">
+            <div class="stat-value" id="totalHours">0</div>
+            <div class="stat-label">Часов</div>
+        </div>
+        <div class="stat-item">
+            <div class="stat-value" id="totalMoney">0 ₽</div>
+            <div class="stat-label">Заработано</div>
+        </div>
+        <div class="stat-item">
+            <div class="stat-value" id="remainder">0 ₽</div>
+            <div class="stat-label">Остаток</div>
+        </div>
+    </div>
+
+    <!-- Кнопка вызова аванса -->
+    <div style="text-align:center; margin-bottom:10px;">
+        <button class="btn btn-secondary" style="width:auto; padding:8px 24px;" onclick="openAdvanceModal()">Аванс</button>
+    </div>
+
+    <div class="calendar" id="calendarGrid"></div>
+
+    <button class="settings-btn" onclick="openSettings()">⚙️</button>
+    <button class="fab" onclick="openAddShift()">+</button>
+
+    <!-- Модалка добавления/редактирования смены -->
+    <div class="modal" id="shiftModal">
+        <div class="modal-content">
+            <h3 id="shiftModalTitle">Добавить смену</h3>
+            <div class="form-group">
+                <label>Дата</label>
+                <input type="date" id="shiftDate">
+            </div>
+            <div class="form-group">
+                <label>Профиль (Место работы)</label>
+                <select id="shiftProfile"></select>
+            </div>
+            <div class="form-group">
+                <label>Количество часов</label>
+                <div class="hours-selector">
+                    <button class="hours-btn" onclick="selectHours(12, this)">12</button>
+                    <button class="hours-btn" onclick="selectHours(24, this)">24</button>
+                    <button class="hours-btn" onclick="selectCustomHours(this)">Своё</button>
+                </div>
+                <div class="custom-hours-input" id="customHoursBlock">
+                    <input type="number" id="customHoursInput" placeholder="Введите часы" min="1" step="0.5">
+                </div>
+            </div>
+            <button class="btn btn-primary" onclick="saveShift()">Сохранить</button>
+            <button class="btn btn-danger" id="deleteShiftBtn" style="display:none;" onclick="deleteShift()">Удалить смену</button>
+            <button class="btn btn-secondary" onclick="closeModal('shiftModal')">Отмена</button>
+        </div>
+    </div>
+
+    <!-- Модалка настроек профилей -->
+    <div class="modal" id="settingsModal">
+        <div class="modal-content">
+            <h3>Профили</h3>
+            <div id="profilesList"></div>
+            
+            <hr style="margin: 20px 0;">
+            <h4 id="profileFormTitle">Добавить профиль</h4>
+            <input type="hidden" id="editProfileId">
+            <div class="form-group">
+                <label>Название *</label>
+                <input type="text" id="profileName" placeholder="Например: Охрана, Такси, Курьер">
+            </div>
+            <div class="form-group">
+                <label>Ставка в час (₽) *</label>
+                <input type="number" id="profileRate" placeholder="200" min="0">
+            </div>
+            <div class="form-group">
+                <label>Цвет профиля</label>
+                <div class="color-presets" id="colorPresets"></div>
+            </div>
+            <button class="btn btn-primary" onclick="saveProfile()">Сохранить профиль</button>
+            <button class="btn btn-secondary" onclick="closeModal('settingsModal')">Закрыть</button>
+        </div>
+    </div>
+
+    <!-- Модалка аванса -->
+    <div class="modal" id="advanceModal">
+        <div class="modal-content">
+            <h3>Аванс за месяц</h3>
+            <div class="form-group">
+                <label>Сумма аванса (₽)</label>
+                <input type="number" id="advanceInput" min="0" step="0.01" placeholder="0">
+            </div>
+            <button class="btn btn-primary" onclick="saveAdvance()">Сохранить</button>
+            <button class="btn btn-secondary" onclick="closeModal('advanceModal')">Отмена</button>
+        </div>
+    </div>
+
+    <script>
+        // Пресеты цветов
+        const COLOR_PRESETS = [
+            '#e53935', '#d81b60', '#8e24aa', '#5e35b1',
+            '#3949ab', '#1e88e5', '#039be5', '#00acc1',
+            '#00897b', '#43a047', '#7cb342', '#c0ca33',
+            '#fdd835', '#ffb300', '#fb8c00', '#f4511e',
+            '#6d4c41', '#546e7a'
+        ];
+
+        // Инициализация данных
+        let profiles = JSON.parse(localStorage.getItem('profiles')) || [
+            { id: 1, name: "Основная работа", color: "#43a047", rate: 200 }
+        ];
+        let shifts = JSON.parse(localStorage.getItem('shifts')) || [];
+        let advances = JSON.parse(localStorage.getItem('advances')) || {};
+        
+        let currentDate = new Date();
+        let currentYear = currentDate.getFullYear();
+        let currentMonth = currentDate.getMonth();
+        
+        // Состояние выбора часов
+        let selectedHours = 0;
+        let isCustomMode = false;
+        let editingShiftDate = null;
+        let selectedColor = COLOR_PRESETS[0];
+
+        const monthNames = ["Январь", "Февраль", "Март", "Апрель", "Май", "Июнь", "Июль", "Август", "Сентябрь", "Октябрь", "Ноябрь", "Декабрь"];
+
+        function saveData() {
+            localStorage.setItem('profiles', JSON.stringify(profiles));
+            localStorage.setItem('shifts', JSON.stringify(shifts));
+        }
+
+        function getAdvanceKey() {
+            return `${currentYear}-${currentMonth}`;
+        }
+
+        function getAdvance() {
+            return advances[getAdvanceKey()] || 0;
+        }
+
+        function openAdvanceModal() {
+            document.getElementById('advanceInput').value = getAdvance();
+            document.getElementById('advanceModal').classList.add('active');
+        }
+
+        function saveAdvance() {
+            const val = parseFloat(document.getElementById('advanceInput').value);
+            if (!Number.isFinite(val) || val < 0) {
+                alert("Введите корректную сумму аванса!");
+                return;
+            }
+            advances[getAdvanceKey()] = val;
+            localStorage.setItem('advances', JSON.stringify(advances));
+            closeModal('advanceModal');
+            renderCalendar();
+        }
+
+        function renderCalendar() {
+            const grid = document.getElementById('calendarGrid');
+            grid.innerHTML = '';
+            
+            document.getElementById('monthYear').textContent = `${monthNames[currentMonth]} ${currentYear}`;
+
+            const daysOfWeek = ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'];
+            daysOfWeek.forEach(day => {
+                const el = document.createElement('div');
+                el.className = 'day-header';
+                el.textContent = day;
+                grid.appendChild(el);
+            });
+
+            const firstDay = new Date(currentYear, currentMonth, 1);
+            const daysInMonth = new Date(currentYear, currentMonth + 1, 0).getDate();
+            let startDay = firstDay.getDay();
+            startDay = startDay === 0 ? 6 : startDay - 1;
+
+            for (let i = 0; i < startDay; i++) {
+                const el = document.createElement('div');
+                el.className = 'day-cell empty';
+                grid.appendChild(el);
+            }
+
+            const today = new Date();
+            let totalHours = 0;
+            let totalMoney = 0;
+
+            for (let day = 1; day <= daysInMonth; day++) {
+                const el = document.createElement('div');
+                el.className = 'day-cell';
+                
+                const dateStr = `${currentYear}-${String(currentMonth + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+                const shift = shifts.find(s => s.date === dateStr);
+
+                if (today.getDate() === day && today.getMonth() === currentMonth && today.getFullYear() === currentYear) {
+                    el.classList.add('today');
+                }
+
+                if (shift) {
+                    const profile = profiles.find(p => p.id === shift.profileId);
+                    if (profile) {
+                        el.style.backgroundColor = profile.color;
+                        el.classList.add('has-shift');
+                        totalHours += shift.hours;
+                        totalMoney += shift.hours * profile.rate;
+                        
+                        el.innerHTML = `<div>${day}</div><div class="shift-hours">${shift.hours}ч</div>`;
+                    } else {
+                        el.innerHTML = `<div>${day}</div>`;
+                    }
+                } else {
+                    el.innerHTML = `<div>${day}</div>`;
+                }
+                el.onclick = () => openAddShift(dateStr);
+                grid.appendChild(el);
+            }
+
+            document.getElementById('totalHours').textContent = totalHours;
+            document.getElementById('totalMoney').textContent = totalMoney.toLocaleString('ru-RU') + ' ₽';
+
+            const advance = getAdvance();
+            const remainder = totalMoney - advance;
+            document.getElementById('remainder').textContent = remainder.toLocaleString('ru-RU') + ' ₽';
+        }
+
+        function changeMonth(direction) {
+            currentMonth += direction;
+            if (currentMonth > 11) { currentMonth = 0; currentYear++; }
+            if (currentMonth < 0) { currentMonth = 11; currentYear--; }
+            renderCalendar();
+        }
+
+        function openAddShift(dateStr = null) {
+            if (profiles.length === 0) {
+                alert("Сначала создайте хотя бы один профиль в настройках (⚙️)");
+                return;
+            }
+
+            const modal = document.getElementById('shiftModal');
+            const profileSelect = document.getElementById('shiftProfile');
+            profileSelect.innerHTML = '';
+            profiles.forEach(p => {
+                const opt = document.createElement('option');
+                opt.value = p.id;
+                opt.textContent = `${p.name} (${p.rate} ₽/ч)`;
+                profileSelect.appendChild(opt);
+            });
+
+            // Сброс состояния
+            isCustomMode = false;
+            document.getElementById('customHoursBlock').classList.remove('visible');
+            document.getElementById('customHoursInput').value = '';
+
+            if (dateStr) {
+                const shift = shifts.find(s => s.date === dateStr);
+                document.getElementById('shiftDate').value = dateStr;
+                document.getElementById('shiftModalTitle').textContent = shift ? 'Редактировать смену' : 'Добавить смену';
+                document.getElementById('deleteShiftBtn').style.display = shift ? 'block' : 'none';
+                
+                if (shift) {
+                    profileSelect.value = shift.profileId;
+                    // Определяем какая кнопка должна быть выбрана
+                    if (shift.hours === 12) {
+                        selectHours(12, null);
+                    } else if (shift.hours === 24) {
+                        selectHours(24, null);
+                    } else {
+                        // Своё значение
+                        isCustomMode = true;
+                        selectedHours = shift.hours;
+                        document.getElementById('customHoursBlock').classList.add('visible');
+                        document.getElementById('customHoursInput').value = shift.hours;
+                        updateHoursButtonsUI();
+                    }
+                    editingShiftDate = dateStr;
+                } else {
+                    selectedHours = 0;
+                    updateHoursButtonsUI();
+                    editingShiftDate = null;
+                }
+            } else {
+                const today = new Date();
+                document.getElementById('shiftDate').value = `${today.getFullYear()}-${String(today.getMonth()+1).padStart(2,'0')}-${String(today.getDate()).padStart(2,'0')}`;
+                document.getElementById('shiftModalTitle').textContent = 'Добавить смену';
+                document.getElementById('deleteShiftBtn').style.display = 'none';
+                selectedHours = 0;
+                updateHoursButtonsUI();
+                editingShiftDate = null;
+            }
+            modal.classList.add('active');
+        }
+
+        function updateHoursButtonsUI() {
+            const buttons = document.querySelectorAll('.hours-btn');
+            buttons.forEach(b => b.classList.remove('selected'));
+            if (isCustomMode) {
+                buttons[2].classList.add('selected'); // Своё
+            } else if (selectedHours === 12) {
+                buttons[0].classList.add('selected');
+            } else if (selectedHours === 24) {
+                buttons[1].classList.add('selected');
+            }
+        }
+
+        function selectHours(hours, btn) {
+            selectedHours = hours;
+            isCustomMode = false;
+            document.getElementById('customHoursBlock').classList.remove('visible');
+            updateHoursButtonsUI();
+        }
+
+        function selectCustomHours(btn) {
+            isCustomMode = true;
+            document.getElementById('customHoursBlock').classList.add('visible');
+            document.getElementById('customHoursInput').focus();
+            updateHoursButtonsUI();
+        }
+
+        function saveShift() {
+            const date = document.getElementById('shiftDate').value;
+            const profileId = parseInt(document.getElementById('shiftProfile').value);
+            
+            let hours = selectedHours;
+            if (isCustomMode) {
+                hours = parseFloat(document.getElementById('customHoursInput').value);
+                if (!Number.isFinite(hours) || hours <= 0 || hours > 24) {
+                    alert("Введите корректное количество часов!");
+                    return;
+                }
+            } else if (hours === 0) {
+                alert("Выберите количество часов!");
+                return;
+            }
+
+            if (!date) {
+                alert("Выберите дату!");
+                return;
+            }
+
+            if (!profiles.some(p => p.id === profileId)) { alert('Выберите профиль!'); return; }
+            if (date !== editingShiftDate && shifts.some(s => s.date === date) && !confirm('На эту дату уже есть смена. Заменить её?')) return;
+            shifts = shifts.filter(s => s.date !== date && s.date !== editingShiftDate);
+            shifts.push({ date, profileId, hours });
+            
+            saveData();
+            closeModal('shiftModal');
+            renderCalendar();
+        }
+
+        function deleteShift() {
+            if(confirm("Удалить эту смену?")) {
+                const date = editingShiftDate || document.getElementById('shiftDate').value;
+                shifts = shifts.filter(s => s.date !== date);
+                saveData();
+                closeModal('shiftModal');
+                renderCalendar();
+            }
+        }
+
+        function openSettings() {
+            renderProfilesList();
+            renderColorPresets();
+            resetProfileForm();
+            document.getElementById('settingsModal').classList.add('active');
+        }
+
+        function renderColorPresets() {
+            const container = document.getElementById('colorPresets');
+            container.innerHTML = '';
+            COLOR_PRESETS.forEach(color => {
+                const el = document.createElement('div');
+                el.className = 'color-preset';
+                el.style.backgroundColor = color;
+                if (color === selectedColor) el.classList.add('selected');
+                el.onclick = () => {
+                    selectedColor = color;
+                    renderColorPresets();
+                };
+                container.appendChild(el);
+            });
+        }
+
+        function renderProfilesList() {
+            const list = document.getElementById('profilesList');
+            list.innerHTML = '';
+            profiles.forEach(p => {
+                const item = document.createElement('div');
+                item.className = 'profile-item';
+                item.innerHTML = `
+                    <div>
+                        <span class="profile-color" style="background:${p.color}"></span>
+                        <strong class="profile-name"></strong> <br>
+                        <small style="color:#666">Ставка: ${p.rate} ₽/ч</small>
+                    </div>
+                    <div>
+                        <button onclick="editProfile(${p.id})" style="margin-right:5px; cursor:pointer; background:none; border:none; font-size:20px;">✏️</button>
+                        <button onclick="deleteProfile(${p.id})" style="cursor:pointer; background:none; border:none; font-size:20px; color:red;">🗑️</button>
+                    </div>
+                `;
+                item.querySelector('.profile-name').textContent = p.name;
+                list.appendChild(item);
+            });
+        }
+
+        function editProfile(id) {
+            const p = profiles.find(pr => pr.id === id);
+            document.getElementById('editProfileId').value = id;
+            document.getElementById('profileName').value = p.name;
+            document.getElementById('profileRate').value = p.rate;
+            selectedColor = p.color;
+            document.getElementById('profileFormTitle').textContent = 'Редактировать профиль';
+            renderColorPresets();
+        }
+
+        function resetProfileForm() {
+            document.getElementById('editProfileId').value = '';
+            document.getElementById('profileName').value = '';
+            document.getElementById('profileRate').value = '';
+            selectedColor = COLOR_PRESETS[0];
+            document.getElementById('profileFormTitle').textContent = 'Добавить профиль';
+        }
+
+        function saveProfile() {
+            const id = document.getElementById('editProfileId').value;
+            const name = document.getElementById('profileName').value.trim();
+            const rate = parseFloat(document.getElementById('profileRate').value);
+
+            if (!name) {
+                alert("Введите название профиля!");
+                return;
+            }
+            if (!Number.isFinite(rate) || rate < 0) {
+                alert("Введите корректную ставку в час!");
+                return;
+            }
+
+            if (id) {
+                const p = profiles.find(pr => pr.id == id);
+                p.name = name; p.rate = rate; p.color = selectedColor;
+            } else {
+                const newId = profiles.length > 0 ? Math.max(...profiles.map(p => p.id)) + 1 : 1;
+                profiles.push({ id: newId, name, rate, color: selectedColor });
+            }
+
+            resetProfileForm();
+            renderColorPresets();
+            saveData();
+            renderProfilesList();
+            renderCalendar();
+        }
+
+        function deleteProfile(id) {
+            if (shifts.some(s => s.profileId === id)) { alert('Профиль используется в сменах. Сначала перенесите или удалите эти смены.'); return; }
+            if(confirm("Удалить профиль?")) {
+                profiles = profiles.filter(p => p.id !== id);
+                saveData();
+                renderProfilesList();
+                renderCalendar();
+            }
+        }
+
+        function closeModal(id) {
+            document.getElementById(id).classList.remove('active');
+        }
+
+        window.onclick = function(event) {
+            if (event.target.classList.contains('modal')) {
+                event.target.classList.remove('active');
+            }
+        }
+
+        // Android Back: close the topmost dialog before leaving the activity.
+        window.closeActiveModal = function () {
+            const modal = document.querySelector('.modal.active');
+            if (!modal) return false;
+            modal.classList.remove('active');
+            return true;
+        };
+        renderCalendar();
+    </script>
+</body>
+</html>
