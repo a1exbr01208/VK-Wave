@@ -2,6 +2,10 @@ package ru.shiftcontrol.app;
 
 import android.app.Activity;
 import android.os.Bundle;
+import android.content.res.Configuration;
+import android.graphics.Color;
+import android.view.View;
+import android.webkit.JavascriptInterface;
 import android.webkit.WebChromeClient;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebResourceResponse;
@@ -33,6 +37,7 @@ public final class MainActivity extends Activity {
         settings.setGeolocationEnabled(false);
         settings.setSafeBrowsingEnabled(true);
         WebView.setWebContentsDebuggingEnabled(false);
+        web.addJavascriptInterface(new AppearanceBridge(), "AndroidAppearance");
         final WebViewAssetLoader loader = new WebViewAssetLoader.Builder()
             .addPathHandler("/assets/", new WebViewAssetLoader.AssetsPathHandler(this))
             .build();
@@ -45,6 +50,9 @@ public final class MainActivity extends Activity {
                 return new WebResourceResponse("text/plain", "UTF-8", 403, "Forbidden",
                     Collections.emptyMap(), new ByteArrayInputStream(new byte[0]));
             }
+            @Override public void onPageFinished(WebView view, String url) {
+                if (ENTRY.equals(url)) sendSystemAppearance();
+            }
             @Override public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
                 return !ENTRY.equals(request.getUrl().toString());
             }
@@ -52,6 +60,42 @@ public final class MainActivity extends Activity {
         // Android presents native alert/confirm/date input UI for the local HTML.
         web.setWebChromeClient(new WebChromeClient());
         if (state == null || web.restoreState(state) == null) web.loadUrl(ENTRY);
+    }
+
+    private void sendSystemAppearance() {
+        if (web == null || !ENTRY.equals(web.getUrl())) return;
+        boolean dark = (getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK)
+                == Configuration.UI_MODE_NIGHT_YES;
+        web.evaluateJavascript("typeof setSystemDark === 'function' && setSystemDark(" + dark + ")", null);
+    }
+
+    @Override protected void onResume() {
+        super.onResume();
+        sendSystemAppearance();
+    }
+
+    @Override public void onConfigurationChanged(Configuration configuration) {
+        super.onConfigurationChanged(configuration);
+        sendSystemAppearance();
+    }
+
+    public final class AppearanceBridge {
+        @JavascriptInterface public void setBars(String status, String nav, boolean lightStatus, boolean lightNav) {
+            if (status == null || nav == null || !status.matches("#[0-9a-fA-F]{6}") || !nav.matches("#[0-9a-fA-F]{6}")) return;
+            final int statusColor = Color.parseColor(status);
+            final int navColor = Color.parseColor(nav);
+            runOnUiThread(() -> {
+                if (web == null || !ENTRY.equals(web.getUrl())) return;
+                getWindow().setStatusBarColor(statusColor);
+                getWindow().setNavigationBarColor(navColor);
+                View decor = getWindow().getDecorView();
+                int flags = decor.getSystemUiVisibility();
+                flags &= ~(View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR | View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR);
+                if (lightStatus) flags |= View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR;
+                if (lightNav) flags |= View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR;
+                decor.setSystemUiVisibility(flags);
+            });
+        }
     }
 
     @Override public void onSaveInstanceState(Bundle out) {
@@ -69,6 +113,7 @@ public final class MainActivity extends Activity {
 
     @Override protected void onDestroy() {
         if (web != null) {
+            web.removeJavascriptInterface("AndroidAppearance");
             web.stopLoading();
             web.destroy();
             web = null;

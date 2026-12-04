@@ -232,6 +232,103 @@
             border-color: #333;
             box-shadow: 0 0 0 2px white, 0 0 0 4px #333;
         }
+
+        /* Appearance tokens are separate from shift/profile data. */
+        :root {
+            color-scheme: light; --bg:#f4f6fa; --card:#fff; --text:#192235; --text-secondary:#586579;
+            --primary:#2463d9; --accent:#2454bb; --on-primary:#fff; --danger:#b4233b; --border:#d9e0eb;
+            --muted:#e8eef6; --selection:#e1ebff; --header:#fff; --header-text:#192235;
+            --radius:16px; --day-radius:12px; --button-radius:12px; --dialog-radius:22px;
+            --shadow:0 6px 24px rgba(31,49,81,.08); --surface-border:1px solid var(--border);
+            --gradient:none; --blur:none; --overlay:rgba(12,21,40,.48); --font:system-ui,-apple-system,Roboto,sans-serif;
+        }
+        :root[data-mode="dark"] {
+            color-scheme:dark; --bg:#11151d; --card:#1b222e; --text:#f1f5fc; --text-secondary:#aebbd0;
+            --primary:#8eb4ff; --accent:#a8c6ff; --on-primary:#132441; --danger:#a92d42; --border:#364254;
+            --muted:#273344; --selection:#263c61; --header:#1b222e; --header-text:#f1f5fc;
+            --shadow:0 8px 26px rgba(0,0,0,.24); --overlay:rgba(0,0,0,.66);
+        }
+        :root[data-theme="standard"] {--radius:0px;--day-radius:0px;--button-radius:0px;--dialog-radius:0px;--shadow:none;--primary:#1752a7;--accent:#1752a7;--header:#1752a7;--header-text:#fff;--on-primary:#fff;--bg:#f2f3f5;--border:#b8c0ce}
+        :root[data-theme="standard"][data-mode="dark"] {--primary:#a2c5ff;--accent:#a2c5ff;--on-primary:#12213a;--header:#25354d;--header-text:#fff;--bg:#15191f;--border:#4a5360}
+        :root[data-theme="glass"] {--bg:#e6edf9;--card:rgba(255,255,255,.66);--header:rgba(247,251,255,.66);--text:#14213a;--header-text:#14213a;--text-secondary:#495874;--primary:#3b5fca;--accent:#304fba;--border:rgba(91,115,171,.28);--muted:rgba(224,233,251,.9);--selection:#dbe5ff;--radius:26px;--day-radius:17px;--button-radius:22px;--dialog-radius:32px;--blur:blur(20px) saturate(155%);--shadow:0 12px 32px rgba(65,90,160,.12),inset 0 1px 0 rgba(255,255,255,.85);--gradient:radial-gradient(ellipse at 10% 12%,#c2dbff 0,transparent 58%),radial-gradient(ellipse at 92% 38%,#e0c9ff 0,transparent 58%),radial-gradient(ellipse at 40% 90%,#b5f4ed 0,transparent 60%);}
+        :root[data-theme="glass"][data-mode="dark"] {--bg:#11182b;--card:rgba(31,42,66,.78);--header:rgba(26,35,57,.8);--text:#f2f5ff;--header-text:#f2f5ff;--text-secondary:#bbc8e2;--primary:#a2b9ff;--accent:#b4c6ff;--on-primary:#172343;--border:rgba(176,193,240,.25);--muted:#273550;--selection:#35486d;--shadow:0 12px 32px rgba(0,0,0,.25),inset 0 1px 0 rgba(255,255,255,.13);--gradient:radial-gradient(ellipse at 8% 12%,#253b70 0,transparent 55%),radial-gradient(ellipse at 96% 40%,#4a285e 0,transparent 55%),radial-gradient(ellipse at 30% 90%,#174b54 0,transparent 60%);}
+        :root[data-theme="samsung"] {--bg:#edf0f5;--card:#fff;--primary:#255bd6;--accent:#255bd6;--header:#edf0f5;--radius:26px;--day-radius:18px;--button-radius:24px;--dialog-radius:30px;--shadow:none;--surface-border:1px solid transparent;--font:Roboto,"Segoe UI",sans-serif}
+        :root[data-theme="samsung"][data-mode="dark"] {--bg:#101113;--card:#202124;--header:#101113;--primary:#a8c2ff;--accent:#a8c2ff;--muted:#303338;--selection:#2a3d62;--border:#41454f;--on-primary:#172443}
+        :root[data-theme="iphone"] {--bg:#f2f2f7;--card:#fff;--header:#f2f2f7;--primary:#0065d1;--accent:#0065d1;--text:#17171b;--header-text:#17171b;--text-secondary:#62626c;--radius:20px;--day-radius:12px;--button-radius:14px;--dialog-radius:26px;--border:#dcdce4;--muted:#e8e8ee;--selection:#dbeaff;--shadow:0 2px 9px rgba(0,0,0,.045);--font:-apple-system,BlinkMacSystemFont,system-ui,sans-serif}
+        :root[data-theme="iphone"][data-mode="dark"] {--bg:#08080a;--card:#1c1c1e;--header:#101012;--text:#f6f6fa;--header-text:#f6f6fa;--text-secondary:#b6b6c1;--primary:#7ab6ff;--accent:#7ab6ff;--on-primary:#101f36;--muted:#303036;--selection:#243a55;--border:#3a3a43}
+        :root[data-theme="aurora"] {--bg:#e9f5ef;--card:#fafffd;--header:#e9f5ef;--text:#15382e;--header-text:#15382e;--text-secondary:#49685e;--primary:#126b54;--accent:#126b54;--border:#c5ded1;--muted:#dbeee4;--selection:#c7e9db;--radius:22px;--day-radius:14px;--button-radius:18px;--dialog-radius:26px;--gradient:radial-gradient(ellipse at 100% 0,#c2eee1 0,transparent 65%),radial-gradient(ellipse at 0 95%,#e8e0fd 0,transparent 60%);}
+        :root[data-theme="aurora"][data-mode="dark"] {--bg:#101d1c;--card:#1a302c;--header:#142522;--text:#e9faf3;--header-text:#e9faf3;--text-secondary:#b0d1c5;--primary:#80dfb9;--accent:#9cecc9;--on-primary:#143c30;--muted:#27463e;--selection:#285749;--border:#3b665a;--gradient:radial-gradient(ellipse at 100% 0,#214b40 0,transparent 65%),radial-gradient(ellipse at 0 95%,#332c50 0,transparent 60%);}
+        :root[data-theme="graphite"] {--bg:#ebe9e6;--card:#fcfbf8;--header:#e4e1dc;--text:#282520;--header-text:#282520;--text-secondary:#625e56;--primary:#80501f;--accent:#80501f;--border:#d6cec3;--muted:#eee7dd;--selection:#f4e3cb;--radius:10px;--day-radius:8px;--button-radius:8px;--dialog-radius:16px;--shadow:0 5px 16px rgba(62,46,24,.08)}
+        :root[data-theme="graphite"][data-mode="dark"] {--bg:#141414;--card:#202020;--header:#191919;--text:#f5f0e9;--header-text:#f5f0e9;--text-secondary:#c0b9af;--primary:#f1c17d;--accent:#f1c17d;--on-primary:#2c200e;--border:#49443e;--muted:#34312d;--selection:#4c3b25}
+        *,*::before,*::after {box-sizing:border-box}
+        body {background-color:var(--bg);background-image:var(--gradient);background-attachment:fixed;min-height:100vh;font-family:var(--font);padding-bottom:100px}
+        header {background:var(--header);color:var(--header-text);border-bottom:var(--surface-border);box-shadow:var(--shadow);backdrop-filter:var(--blur);-webkit-backdrop-filter:var(--blur);gap:8px;padding:12px 14px}
+        header h2 {font-size:clamp(17px,5vw,25px);text-align:center;line-height:1.15}
+        .nav-btn {background:var(--muted);color:var(--text);border-radius:var(--button-radius);flex-shrink:0;font-size:18px;min-width:42px;min-height:42px}
+        :root[data-theme="samsung"] header {padding-top:26px;padding-bottom:22px;border-bottom:0}
+        :root[data-theme="samsung"] header h2 {font-size:clamp(20px,5.7vw,29px);font-weight:750}
+        :root[data-theme="iphone"] header h2 {font-weight:700;letter-spacing:-.7px}
+        .stats {margin:14px 10px 8px;gap:8px;padding:16px 8px;border-radius:var(--radius);border:var(--surface-border);box-shadow:var(--shadow);backdrop-filter:var(--blur);-webkit-backdrop-filter:var(--blur)}
+        .stat-item {flex:1;min-width:0}
+        .stat-item+.stat-item {border-left:1px solid var(--border);padding-left:6px}
+        .stat-value {font-size:clamp(14px,4.7vw,23px);color:var(--accent);font-variant-numeric:tabular-nums;overflow-wrap:anywhere;line-height:1.2}
+        .stat-label {font-size:11px;margin-top:5px}
+        .calendar {gap:5px;padding:10px}
+        .day-cell {min-width:0;min-height:38px;border-radius:var(--day-radius);border:var(--surface-border);box-shadow:var(--shadow);backdrop-filter:var(--blur);-webkit-backdrop-filter:var(--blur);font-variant-numeric:tabular-nums;transition:transform .16s ease,background-color .2s ease}
+        .day-cell.empty {border:0;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none}
+        .day-cell.today {border:2px solid var(--accent)}
+        .day-cell.has-shift {box-shadow:inset 0 0 0 1px rgba(0,0,0,.09)}
+        .day-cell.has-shift.today {outline:2px solid var(--accent);outline-offset:1px}
+        .fab,.settings-btn,.appearance-btn {border:1px solid var(--border);border-radius:var(--button-radius);box-shadow:var(--shadow);height:54px;bottom:18px;cursor:pointer}
+        .fab {width:58px;background:var(--primary);color:var(--on-primary);right:14px;font-size:32px}
+        .settings-btn {width:54px;left:14px;background:var(--card);color:var(--text);backdrop-filter:var(--blur);-webkit-backdrop-filter:var(--blur)}
+        .appearance-btn {position:fixed;left:50%;transform:translateX(-50%);padding:0 15px;max-width:calc(100% - 150px);background:var(--card);color:var(--text);font:600 14px var(--font);display:flex;align-items:center;gap:7px;z-index:100;backdrop-filter:var(--blur);-webkit-backdrop-filter:var(--blur)}
+        .modal {padding:12px;background:var(--overlay)}
+        .modal-content {background:var(--card);color:var(--text);width:100%;max-width:440px;padding:20px;border:var(--surface-border);border-radius:var(--dialog-radius);box-shadow:var(--shadow);max-height:85vh;overscroll-behavior:contain;backdrop-filter:var(--blur);-webkit-backdrop-filter:var(--blur)}
+        .modal.active .modal-content {animation:modal-in .2s ease-out}
+        @keyframes modal-in {from {opacity:0;transform:translateY(12px) scale(.985)}to{opacity:1;transform:none}}
+        .form-group input,.form-group select {background:var(--muted);color:var(--text);border-color:var(--border);border-radius:var(--button-radius);min-height:44px}
+        input::placeholder {color:var(--text-secondary)}
+        .btn,.hours-btn {border-radius:var(--button-radius);min-height:44px}
+        .btn-primary {background:var(--primary);color:var(--on-primary)}
+        .btn-secondary,.hours-btn {background:var(--muted);color:var(--text)}
+        .btn-danger {background:var(--danger);color:#fff}
+        .hours-btn.selected {background:var(--selection);color:var(--accent);border-color:var(--accent)}
+        .profile-color,.color-preset {border-radius:var(--day-radius)}
+        .color-preset.selected {border-color:var(--text);box-shadow:0 0 0 2px var(--card),0 0 0 4px var(--accent)}
+        .profile-item small {color:var(--text-secondary)!important}
+        hr {border:0;border-top:1px solid var(--border)}
+        button:focus-visible,input:focus-visible,select:focus-visible,.day-cell:focus-visible {outline:3px solid var(--accent);outline-offset:2px}
+        button:active {filter:brightness(.91)}
+        .appearance-title {font-size:22px;letter-spacing:-.35px;margin-bottom:6px}
+        .appearance-subtitle {font-size:13px;color:var(--text-secondary);line-height:1.5;margin:0 0 18px}
+        .appearance-label {font-size:14px;font-weight:700;margin:16px 0 8px}
+        .mode-grid {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+        .mode-choice {border:1px solid var(--border);border-radius:var(--button-radius);background:var(--muted);color:var(--text);padding:10px 2px;font:600 12px var(--font);min-height:44px}
+        .mode-choice[aria-pressed="true"],.theme-choice[aria-pressed="true"] {border:2px solid var(--accent);background:var(--selection)}
+        .theme-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+        .theme-choice {background:var(--card);color:var(--text);border:2px solid var(--border);border-radius:var(--radius);text-align:left;padding:7px;min-width:0;cursor:pointer}
+        .theme-choice strong {display:block;font:700 13px var(--font);margin:7px 2px 1px}
+        .theme-choice small {display:block;font:400 11px var(--font);color:var(--text-secondary);margin:0 2px 4px}
+        .theme-preview {height:69px;display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:16px 1fr 1fr;gap:4px;padding:8px;background:var(--pbg);border-radius:var(--pr);overflow:hidden}
+        .theme-preview i {display:block;background:var(--pc);border-radius:var(--pr);box-shadow:0 1px 2px #0001}
+        .theme-preview i:first-child {grid-column:span 4;background:var(--pa);opacity:.85}
+        .theme-preview i:nth-child(4),.theme-preview i:nth-child(7) {background:var(--pa)}
+        .preview-standard {--pbg:#e6eaf0;--pc:#fff;--pa:#1752a7;--pr:0px}
+        .preview-glass {--pbg:linear-gradient(135deg,#a4c7fc,#e8bdf7,#a9e7da);--pc:#ffffffb8;--pa:#607bdb;--pr:8px}
+        .preview-samsung {--pbg:#e1e6f0;--pc:#fff;--pa:#3167ed;--pr:9px}
+        .preview-iphone {--pbg:#eaeaf0;--pc:#fff;--pa:#007aff;--pr:6px}
+        .preview-aurora {--pbg:linear-gradient(135deg,#b6e4cc,#e1d6f4);--pc:#f8fffc;--pa:#27856b;--pr:7px}
+        .preview-graphite {--pbg:#d6cfc4;--pc:#faf7f1;--pa:#95632c;--pr:3px}
+        :root[data-mode="dark"] .preview-standard {--pbg:#232a34;--pc:#3b4759;--pa:#a2c5ff}
+        :root[data-mode="dark"] .preview-glass {--pbg:linear-gradient(135deg,#294776,#4b2862,#235958);--pc:#ffffff30;--pa:#a2b9ff}
+        :root[data-mode="dark"] .preview-samsung {--pbg:#16171a;--pc:#34373c;--pa:#a8c2ff}
+        :root[data-mode="dark"] .preview-iphone {--pbg:#09090b;--pc:#303035;--pa:#7ab6ff}
+        :root[data-mode="dark"] .preview-aurora {--pbg:linear-gradient(135deg,#254b3b,#423951);--pc:#385749;--pa:#80dfb9}
+        :root[data-mode="dark"] .preview-graphite {--pbg:#181716;--pc:#38332d;--pa:#f1c17d}
+        @media (max-width:350px) {.theme-grid {gap:6px}.modal-content {padding:14px}.calendar {gap:3px;padding:7px}.appearance-btn {padding:0 8px;font-size:12px}}
+        @media(prefers-reduced-motion:reduce) {*,*::before,*::after {animation:none!important;transition:none!important}}
+
     </style>
 </head>
 <body>
@@ -264,8 +361,30 @@
 
     <div class="calendar" id="calendarGrid"></div>
 
-    <button class="settings-btn" onclick="openSettings()">⚙️</button>
-    <button class="fab" onclick="openAddShift()">+</button>
+    <button class="settings-btn" aria-label="Профили" onclick="openSettings()">⚙️</button>
+    <button class="appearance-btn" onclick="openAppearance()" aria-label="Оформление"><span aria-hidden="true">◐</span> Оформление</button>
+    <button class="fab" aria-label="Добавить смену" onclick="openAddShift()">+</button>
+
+    <div class="modal" id="appearanceModal" role="dialog" aria-modal="true" aria-labelledby="appearanceTitle">
+        <div class="modal-content">
+            <h3 id="appearanceTitle" class="appearance-title">Оформление</h3>
+            <p class="appearance-subtitle">Настройте внешний вид. Смены, профили и расчёты останутся прежними.</p>
+            <div class="appearance-label">Цветовой режим</div>
+            <div class="mode-grid">
+                <button class="mode-choice" data-color-mode="system" aria-pressed="false" onclick="chooseMode('system')">Система</button>
+                <button class="mode-choice" data-color-mode="light" aria-pressed="false" onclick="chooseMode('light')">Светлая</button>
+                <button class="mode-choice" data-color-mode="dark" aria-pressed="false" onclick="chooseMode('dark')">Тёмная</button>
+            </div>
+            <div class="appearance-label">Стиль интерфейса</div>
+            <div class="theme-grid"><button type="button" class="theme-choice" data-choice="glass" aria-pressed="false" onclick="chooseTheme('glass')"><span class="theme-preview preview-glass" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><strong>Liquid Glass</strong><small>Стекло и переливы</small></button>
+<button type="button" class="theme-choice" data-choice="standard" aria-pressed="false" onclick="chooseTheme('standard')"><span class="theme-preview preview-standard" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><strong>Стандарт</strong><small>Прямые углы</small></button>
+<button type="button" class="theme-choice" data-choice="samsung" aria-pressed="false" onclick="chooseTheme('samsung')"><span class="theme-preview preview-samsung" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><strong>Samsung</strong><small>В духе One UI</small></button>
+<button type="button" class="theme-choice" data-choice="iphone" aria-pressed="false" onclick="chooseTheme('iphone')"><span class="theme-preview preview-iphone" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><strong>iPhone</strong><small>В духе iOS</small></button>
+<button type="button" class="theme-choice" data-choice="aurora" aria-pressed="false" onclick="chooseTheme('aurora')"><span class="theme-preview preview-aurora" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><strong>Aurora</strong><small>Мятное сияние</small></button>
+<button type="button" class="theme-choice" data-choice="graphite" aria-pressed="false" onclick="chooseTheme('graphite')"><span class="theme-preview preview-graphite" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><strong>Graphite</strong><small>Графит и янтарь</small></button></div>
+            <button class="btn btn-primary" onclick="closeModal('appearanceModal')">Готово</button>
+        </div>
+    </div>
 
     <!-- Модалка добавления/редактирования смены -->
     <div class="modal" id="shiftModal">
@@ -334,6 +453,58 @@
             <button class="btn btn-secondary" onclick="closeModal('advanceModal')">Отмена</button>
         </div>
     </div>
+
+
+    <script id="appearance-script">
+        (function() {
+            'use strict';
+            const styles = ['glass','standard','samsung','iphone','aurora','graphite'];
+            const modes = ['system','light','dark'];
+            const media = window.matchMedia('(prefers-color-scheme: dark)');
+            const key = 'shiftcontrol.appearance.v1';
+            let prefs = {theme:'samsung',mode:'system'};
+            try {
+                const saved = JSON.parse(localStorage.getItem(key) || '{}');
+                if (styles.includes(saved.theme)) prefs.theme = saved.theme;
+                if (modes.includes(saved.mode)) prefs.mode = saved.mode;
+            } catch (_) {}
+            let nativeDark = null;
+            function hex(color) {
+                if (/^#[0-9a-f]{6}$/i.test(color)) return color;
+                const m = color.match(/^rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)(?:\s*,\s*([\d.]+))?\s*\)$/);
+                if (!m) return null;
+                return '#' + [m[1],m[2],m[3]].map(n=>Number(n).toString(16).padStart(2,'0')).join('');
+            }
+            function contrast(color) {
+                const n = hex(color);
+                if (!n) return false;
+                const c = [1,3,5].map(i=>parseInt(n.slice(i,i+2),16)/255).map(v=>v<=.04045?v/12.92:Math.pow((v+.055)/1.055,2.4));
+                return .2126*c[0]+.7152*c[1]+.0722*c[2]>.179;
+            }
+            function apply() {
+                const dark = prefs.mode === 'dark' || (prefs.mode === 'system' && (nativeDark === null ? media.matches : nativeDark));
+                const root = document.documentElement;
+                root.dataset.theme = prefs.theme;
+                root.dataset.mode = dark ? 'dark' : 'light';
+                document.querySelectorAll('[data-choice]').forEach(el=>el.setAttribute('aria-pressed',String(el.dataset.choice===prefs.theme)));
+                document.querySelectorAll('[data-color-mode]').forEach(el=>el.setAttribute('aria-pressed',String(el.dataset.colorMode===prefs.mode)));
+                try {
+                    const computed = getComputedStyle(root);
+                    const status = hex(computed.getPropertyValue('--header').trim()) || hex(computed.getPropertyValue('--bg').trim());
+                    const nav = hex(computed.getPropertyValue('--bg').trim());
+                    if (window.AndroidAppearance && status && nav) window.AndroidAppearance.setBars(status,nav,contrast(status),contrast(nav));
+                } catch (_) {}
+            }
+            function save() {try {localStorage.setItem(key,JSON.stringify(prefs));}catch(_){} apply();}
+            window.chooseTheme = function(theme) {if(styles.includes(theme)){prefs.theme=theme;save();}};
+            window.chooseMode = function(mode) {if(modes.includes(mode)){prefs.mode=mode;save();}};
+            window.setSystemDark = function(dark) {if(typeof dark==='boolean'){nativeDark=dark;apply();}};
+            window.openAppearance = function(){apply();document.getElementById('appearanceModal').classList.add('active');};
+            window.shiftTextColor = function(color){return contrast(color)?'#111827':'#ffffff';};
+            if(media.addEventListener)media.addEventListener('change',apply);else if(media.addListener)media.addListener(apply);
+            apply();
+        })();
+    </script>
 
     <script>
         // Пресеты цветов
@@ -438,6 +609,7 @@
                     const profile = profiles.find(p => p.id === shift.profileId);
                     if (profile) {
                         el.style.backgroundColor = profile.color;
+                        el.style.color = shiftTextColor(profile.color);
                         el.classList.add('has-shift');
                         totalHours += shift.hours;
                         totalMoney += shift.hours * profile.rate;
