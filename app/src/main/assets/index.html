@@ -329,6 +329,32 @@
         @media (max-width:350px) {.theme-grid {gap:6px}.modal-content {padding:14px}.calendar {gap:3px;padding:7px}.appearance-btn {padding:0 8px;font-size:12px}}
         @media(prefers-reduced-motion:reduce) {*,*::before,*::after {animation:none!important;transition:none!important}}
 
+
+        /* Motion: only short, interruptible transform/opacity animations. */
+        :root {--ease-out:cubic-bezier(.16,1,.3,1);--ease-spring:cubic-bezier(.22,1.42,.42,1);--ease-color:cubic-bezier(.22,.7,.25,1)}
+        body,header,.stats,.day-cell,.modal-content,.btn,.hours-btn,.nav-btn,.fab,.settings-btn,.appearance-btn,.theme-choice,.mode-choice,.form-group input,.form-group select {
+            transition:background-color .28s var(--ease-color),color .25s var(--ease-color),border-color .25s var(--ease-color),border-radius .32s var(--ease-out);
+        }
+        button,.day-cell,.color-preset {
+            touch-action:manipulation;
+            transition:transform .34s var(--ease-spring),background-color .25s var(--ease-color),color .25s var(--ease-color),border-color .25s var(--ease-color),border-radius .32s var(--ease-out);
+        }
+        button:active,.day-cell:not(.empty):active,.color-preset:active {transform:scale(.94);filter:none;transition:transform .085s ease-out}
+        .appearance-btn:active {transform:translateX(-50%) scale(.94)}
+        .fab:active {transform:scale(.87)}
+        .theme-choice:active {transform:scale(.965)}
+        .day-cell.empty:active {transform:none}
+        .modal.active .modal-content {animation:none}
+        .modal.closing {display:flex;pointer-events:none}
+        .calendar {overflow:hidden}
+        .custom-hours-input.visible {animation:field-reveal .29s var(--ease-out) both}
+        @keyframes field-reveal {from{opacity:0;transform:translateY(-7px)}to{opacity:1;transform:translateY(0)}}
+        @media (prefers-reduced-motion:reduce) {
+            *,*::before,*::after {animation:none!important;transition:none!important}
+            button:active,.day-cell:active,.color-preset:active {transform:none}
+            .appearance-btn:active {transform:translateX(-50%)}
+        }
+
     </style>
 </head>
 <body>
@@ -455,6 +481,76 @@
     </div>
 
 
+
+    <script id="motion-script">
+        (function() {
+            'use strict';
+            const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+            const runs = new WeakMap();
+            const timing = {duration:360,easing:'cubic-bezier(.16,1,.3,1)',fill:'none'};
+            function stop(el) {
+                if (!el) return;
+                const current = runs.get(el);
+                if (current) { runs.delete(el); current.onfinish=null; current.cancel(); }
+            }
+            function play(el, frames, options, done) {
+                if (!el) { if(done) done(); return; }
+                stop(el);
+                if (reduced.matches || typeof el.animate !== 'function') {if(done) done();return;}
+                let a;
+                try {a=el.animate(frames,Object.assign({},timing,options));}catch(_){if(done)done();return;}
+                runs.set(el,a);
+                a.onfinish=()=>{if(runs.get(el)!==a)return;runs.delete(el);if(done)done();};
+            }
+            function open(id) {
+                const modal = document.getElementById(id);
+                if (!modal) return;
+                if(modal.classList.contains('active')&&!modal.classList.contains('closing'))return;
+                const panel=modal.querySelector('.modal-content');
+                stop(modal);stop(panel);
+                modal.classList.remove('closing');
+                modal.classList.add('active');
+                play(modal,[{opacity:0},{opacity:1}],{duration:240});
+                play(panel,[{opacity:0,transform:'translateY(28px) scale(.94)'},{opacity:1,transform:'translateY(-2px) scale(1.008)',offset:.74},{opacity:1,transform:'translateY(0) scale(1)'}],{duration:390});
+            }
+            function close(id) {
+                const modal=document.getElementById(id);
+                if(!modal||!modal.classList.contains('active'))return false;
+                const panel=modal.querySelector('.modal-content');
+                stop(modal);stop(panel);
+                modal.classList.remove('active');
+                if(reduced.matches||!panel||typeof panel.animate!=='function'){modal.classList.remove('closing');return true;}
+                modal.classList.add('closing');
+                play(panel,[{opacity:1,transform:'translateY(0) scale(1)'},{opacity:0,transform:'translateY(16px) scale(.97)'}],{duration:190,easing:'cubic-bezier(.4,0,1,1)'});
+                play(modal,[{opacity:1},{opacity:0}],{duration:200,easing:'ease-in'},()=>modal.classList.remove('closing'));
+                return true;
+            }
+            function closeTop() {
+                const active=document.querySelectorAll('.modal.active');
+                if(active.length)return close(active[active.length-1].id);
+                return Boolean(document.querySelector('.modal.closing'));
+            }
+            function month(direction) {
+                const sign=direction<0?-1:1;
+                play(document.getElementById('calendarGrid'),[{opacity:.25,transform:'translateX('+sign*22+'px)'},{opacity:1,transform:'translateX(0)'}],{duration:330});
+                play(document.getElementById('monthYear'),[{opacity:.25,transform:'translateY(5px)'},{opacity:1,transform:'translateY(0)'}],{duration:290});
+            }
+            function stat(el) {
+                play(el,[{opacity:.55,transform:'translateY(4px)'},{opacity:1,transform:'translateY(0)'}],{duration:280});
+            }
+            function selection(el) {
+                play(el,[{transform:'scale(.96)'},{transform:'scale(1.018)',offset:.65},{transform:'scale(1)'}],{duration:310});
+            }
+            function onReducedChange() {
+                if(!reduced.matches)return;
+                document.querySelectorAll('.modal,.modal-content,#calendarGrid,#monthYear,.stat-value,.theme-choice,.mode-choice,.hours-btn').forEach(stop);
+                document.querySelectorAll('.modal.closing').forEach(el=>el.classList.remove('closing'));
+            }
+            if(reduced.addEventListener)reduced.addEventListener('change',onReducedChange);else if(reduced.addListener)reduced.addListener(onReducedChange);
+            window.ShiftMotion={open,close,closeTop,month,stat,selection,play};
+        })();
+    </script>
+
     <script id="appearance-script">
         (function() {
             'use strict';
@@ -496,10 +592,10 @@
                 } catch (_) {}
             }
             function save() {try {localStorage.setItem(key,JSON.stringify(prefs));}catch(_){} apply();}
-            window.chooseTheme = function(theme) {if(styles.includes(theme)){prefs.theme=theme;save();}};
-            window.chooseMode = function(mode) {if(modes.includes(mode)){prefs.mode=mode;save();}};
+            window.chooseTheme = function(theme) {if(styles.includes(theme)&&prefs.theme!==theme){prefs.theme=theme;save();if(window.ShiftMotion)window.ShiftMotion.selection(document.querySelector('[data-choice="'+theme+'"]'));}};
+            window.chooseMode = function(mode) {if(modes.includes(mode)&&prefs.mode!==mode){prefs.mode=mode;save();if(window.ShiftMotion)window.ShiftMotion.selection(document.querySelector('[data-color-mode="'+mode+'"]'));}};
             window.setSystemDark = function(dark) {if(typeof dark==='boolean'){nativeDark=dark;apply();}};
-            window.openAppearance = function(){apply();document.getElementById('appearanceModal').classList.add('active');};
+            window.openAppearance = function(){apply();window.ShiftMotion.open('appearanceModal');};
             window.shiftTextColor = function(color){return contrast(color)?'#111827':'#ffffff';};
             if(media.addEventListener)media.addEventListener('change',apply);else if(media.addListener)media.addListener(apply);
             apply();
@@ -550,7 +646,7 @@
 
         function openAdvanceModal() {
             document.getElementById('advanceInput').value = getAdvance();
-            document.getElementById('advanceModal').classList.add('active');
+            window.ShiftMotion.open('advanceModal');
         }
 
         function saveAdvance() {
@@ -625,12 +721,17 @@
                 grid.appendChild(el);
             }
 
-            document.getElementById('totalHours').textContent = totalHours;
-            document.getElementById('totalMoney').textContent = totalMoney.toLocaleString('ru-RU') + ' ₽';
+            updateStat('totalHours', String(totalHours));
+            updateStat('totalMoney', totalMoney.toLocaleString('ru-RU') + ' ₽');
 
             const advance = getAdvance();
             const remainder = totalMoney - advance;
-            document.getElementById('remainder').textContent = remainder.toLocaleString('ru-RU') + ' ₽';
+            updateStat('remainder', remainder.toLocaleString('ru-RU') + ' ₽');
+        }
+
+        function updateStat(id, value) {
+            const el=document.getElementById(id);
+            if(el.textContent!==value){el.textContent=value;window.ShiftMotion.stat(el);}
         }
 
         function changeMonth(direction) {
@@ -638,6 +739,7 @@
             if (currentMonth > 11) { currentMonth = 0; currentYear++; }
             if (currentMonth < 0) { currentMonth = 11; currentYear--; }
             renderCalendar();
+            window.ShiftMotion.month(direction);
         }
 
         function openAddShift(dateStr = null) {
@@ -697,7 +799,7 @@
                 updateHoursButtonsUI();
                 editingShiftDate = null;
             }
-            modal.classList.add('active');
+            window.ShiftMotion.open('shiftModal');
         }
 
         function updateHoursButtonsUI() {
@@ -717,6 +819,7 @@
             isCustomMode = false;
             document.getElementById('customHoursBlock').classList.remove('visible');
             updateHoursButtonsUI();
+            if(btn)window.ShiftMotion.selection(btn);
         }
 
         function selectCustomHours(btn) {
@@ -724,6 +827,7 @@
             document.getElementById('customHoursBlock').classList.add('visible');
             document.getElementById('customHoursInput').focus();
             updateHoursButtonsUI();
+            if(btn)window.ShiftMotion.selection(btn);
         }
 
         function saveShift() {
@@ -771,7 +875,7 @@
             renderProfilesList();
             renderColorPresets();
             resetProfileForm();
-            document.getElementById('settingsModal').classList.add('active');
+            window.ShiftMotion.open('settingsModal');
         }
 
         function renderColorPresets() {
@@ -870,21 +974,18 @@
         }
 
         function closeModal(id) {
-            document.getElementById(id).classList.remove('active');
+            window.ShiftMotion.close(id);
         }
 
         window.onclick = function(event) {
             if (event.target.classList.contains('modal')) {
-                event.target.classList.remove('active');
+                closeModal(event.target.id);
             }
         }
 
-        // Android Back: close the topmost dialog before leaving the activity.
+        // Android Back: consume Back while a dialog is opening or closing.
         window.closeActiveModal = function () {
-            const modal = document.querySelector('.modal.active');
-            if (!modal) return false;
-            modal.classList.remove('active');
-            return true;
+            return window.ShiftMotion.closeTop();
         };
         renderCalendar();
     </script>

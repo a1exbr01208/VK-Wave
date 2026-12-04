@@ -24,7 +24,7 @@ jobs:
       - name: Install Android SDK
         run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
       - name: Test theme preferences
-        run: node --test tests/appearance.test.cjs
+        run: node --test tests/*.test.cjs
       - name: Build and lint
         run: gradle --no-daemon :app:assembleDebug :app:lintDebug
       - uses: actions/upload-artifact@v4
